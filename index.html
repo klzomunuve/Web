@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Academy Login</title>
+  <style>
+    /* General reset */
+    * {
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+      transition: all 0.3s ease;
+    }
+
+    body {
+      background: linear-gradient(135deg, #6c63ff, #3f3d56);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .card {
+      background: #ffffff;
+      padding: 2.5rem;
+      border-radius: 20px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+      width: 350px;
+      max-width: 90%;
+      text-align: center;
+      position: relative;
+    }
+
+    h2 {
+      color: #3f3d56;
+      margin-bottom: 1.5rem;
+      font-weight: 600;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      outline: none;
+      font-size: 15px;
+    }
+
+    input:focus {
+      border-color: #6c63ff;
+      box-shadow: 0 0 4px #6c63ff;
+    }
+
+    button {
+      width: 100%;
+      background: #6c63ff;
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    button:hover {
+      background: #584de0;
+    }
+
+    p {
+      margin-top: 15px;
+      font-size: 14px;
+      color: #333;
+    }
+
+    a {
+      color: #6c63ff;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    #message, #message2 {
+      font-size: 14px;
+      margin-top: 8px;
+      color: #444;
+    }
+
+    /* Fade between login/register */
+    .hidden {
+      opacity: 0;
+      pointer-events: none;
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="card" id="register-card">
+    <h2>Create Account</h2>
+    <input type="text" id="regName" placeholder="Full Name" required />
+    <input type="password" id="regPassword" placeholder="Password" required />
+    <input type="text" id="regTelephone" placeholder="Telephone" required />
+    <button onclick="register()">Sign Up</button>
+    <p>Already have an account? <a href="#" onclick="toggleForm('login')">Login</a></p>
+    <p id="message"></p>
+  </div>
+
+  <div class="card hidden" id="login-card">
+    <h2>Welcome Back</h2>
+    <input type="text" id="logName" placeholder="Full Name" required />
+    <input type="password" id="logPassword" placeholder="Password" required />
+    <button onclick="login()">Login</button>
+    <p>Don’t have an account? <a href="#" onclick="toggleForm('register')">Register</a></p>
+    <p id="message2"></p>
+  </div>
+
+  <script>
+    const backendURL = "https://impo-zb59.onrender.com";
+
+    function toggleForm(form) {
+      const loginCard = document.getElementById("login-card");
+      const registerCard = document.getElementById("register-card");
+
+      if (form === "login") {
+        registerCard.classList.add("hidden");
+        setTimeout(() => loginCard.classList.remove("hidden"), 200);
+      } else {
+        loginCard.classList.add("hidden");
+        setTimeout(() => registerCard.classList.remove("hidden"), 200);
+      }
+    }
+
+    async function register() {
+      const name = document.getElementById("regName").value.trim();
+      const password = document.getElementById("regPassword").value.trim();
+      const telephone = document.getElementById("regTelephone").value.trim();
+      const msg = document.getElementById("message");
+
+      msg.textContent = "Registering...";
+
+      try {
+        const res = await fetch(`${backendURL}/register`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, password, telephone }),
+        });
+
+        const data = await res.json();
+        msg.textContent = data.message || "Registration successful!";
+        msg.style.color = res.ok ? "green" : "red";
+      } catch (err) {
+        msg.textContent = "Error: " + err.message;
+        msg.style.color = "red";
+      }
+    }
+
+    async function login() {
+      const name = document.getElementById("logName").value.trim();
+      const password = document.getElementById("logPassword").value.trim();
+      const msg = document.getElementById("message2");
+
+      msg.textContent = "Logging in...";
+
+      try {
+        const res = await fetch(`${backendURL}/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, password }),
+        });
+
+        const data = await res.json();
+        msg.textContent = data.message || "Login successful!";
+        msg.style.color = res.ok ? "green" : "red";
+
+        if (res.ok) {
+          alert(`Welcome, ${name}!`);
+        }
+      } catch (err) {
+        msg.textContent = "Error: " + err.message;
+        msg.style.color = "red";
+      }
+    }
+  </script>
+</body>
+</html>
